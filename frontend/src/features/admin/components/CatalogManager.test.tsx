@@ -161,4 +161,15 @@ describe('CatalogManager', () => {
     ).toBeInTheDocument();
     expect(listMock).toHaveBeenCalledWith('carreras', { q: undefined, page: 0, size: 20 });
   });
+
+  it('no estira a ancho completo los botones de la barra de busqueda y de alta', async () => {
+    render(<CatalogManager kind="materias" />);
+    await screen.findByText('Calculo Diferencial');
+
+    const buscar = screen.getByRole('button', { name: /^buscar$/i });
+    const nueva = screen.getByRole('button', { name: /nueva materia/i });
+
+    expect(buscar.className).not.toContain('w-full');
+    expect(nueva.className).not.toContain('w-full');
+  });
 });
