@@ -174,4 +174,29 @@ class SolicitudAudienciaIntegrationTest {
         }
         assertThat(encontrado).isTrue();
     }
+
+    @Test
+    @DisplayName("Un tutor en 'Como estudiante' (vista=abiertas) ve solo lo que publico, no el feed de exploracion")
+    void tutorVeSoloSusAbiertasEnLaVistaEstudiante() throws Exception {
+        Usuario tutorUsuario = crearUsuario("tut.propias@elpoli.edu.co", Rol.TUTOR);
+        crearTutor(tutorUsuario, Set.of());
+        Usuario otroEstudiante = crearUsuario("est.propias@elpoli.edu.co", Rol.ESTUDIANTE);
+        Materia materia = crearMateria("Estadistica");
+
+        Long publicadaPorOtro = publicar(otroEstudiante, materia, List.of());
+        Long publicadaPorElTutor = publicar(tutorUsuario, materia, List.of());
+
+        // El feed por defecto sigue siendo el de exploracion: el tutor ve las de todos.
+        assertThat(idsEnFeed(tutorUsuario)).contains(publicadaPorOtro, publicadaPorElTutor);
+
+        // "Como estudiante" pide vista=abiertas: solo sus propias publicaciones.
+        MvcResult r = mockMvc.perform(get("/api/v1/tutoring-requests")
+                        .param("vista", "abiertas")
+                        .header("Authorization", "Bearer " + token(tutorUsuario)))
+                .andReturn();
+        assertThat(r.getResponse().getStatus()).isEqualTo(200);
+        List<Long> ids = new ArrayList<>();
+        json(r).path("data").forEach(n -> ids.add(n.path("id").asLong()));
+        assertThat(ids).containsExactly(publicadaPorElTutor);
+    }
 }

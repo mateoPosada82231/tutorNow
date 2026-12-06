@@ -132,10 +132,11 @@ public class SolicitudService {
         if (vistaFiltro != null && usuario.getRol() == Rol.ADMIN) {
             throw new ForbiddenException("Los administradores no tienen asesorias propias");
         }
-        boolean vistaPersonal = vistaFiltro == VistaSolicitudes.COORDINACION
-                || vistaFiltro == VistaSolicitudes.HISTORIAL;
         Page<SolicitudAsesoria> resultado;
-        if (esTutor && !vistaPersonal) {
+        if (esTutor && vistaFiltro == null) {
+            // Solo el listado por defecto del tutor es el feed de exploracion. Cualquier
+            // vista explicita (incluida "abiertas") es una vista personal: para un tutor
+            // significa "lo que publique como estudiante", no el feed de todo el mundo.
             Tutor tutor = tutorRepository.findByUsuario_CorreoElectronico(correo).orElse(null);
             Long viewerTutorId = tutor == null ? null : tutor.getId();
             if (tutor != null) {
