@@ -171,23 +171,34 @@ export function CatalogManager({ kind }: { kind: CatalogKind }) {
   return (
     <section aria-label={`Gestion de ${copy.plural}`} className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <form onSubmit={submitSearch} className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-end">
-          <Input
-            id={`admin-${kind}-q`}
-            label="Buscar"
-            type="search"
-            placeholder={copy.searchLabel}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <Button type="submit" variant="ghost" className="w-auto shrink-0">
+        <form
+          onSubmit={submitSearch}
+          className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end"
+        >
+          <div className="min-w-0 flex-1">
+            <Input
+              id={`admin-${kind}-q`}
+              label="Buscar"
+              type="search"
+              placeholder={copy.searchLabel}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <Button
+            type="submit"
+            variant="ghost"
+            fullWidth={false}
+            className="shrink-0 whitespace-nowrap"
+          >
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
             Buscar
           </Button>
         </form>
         <Button
           type="button"
-          className="w-auto shrink-0"
+          fullWidth={false}
+          className="shrink-0 whitespace-nowrap"
           onClick={() => {
             setError(null);
             setCreating((current) => !current);
@@ -206,22 +217,30 @@ export function CatalogManager({ kind }: { kind: CatalogKind }) {
           onSubmit={handleCreate}
           className="flex flex-col gap-3 rounded-2xl border border-brand-poli bg-bg-surface p-4 sm:flex-row sm:items-end"
         >
-          <Input
-            id={`admin-${kind}-nueva`}
-            label="Nombre"
-            value={nuevoNombre}
-            maxLength={120}
-            required
-            onChange={(e) => setNuevoNombre(e.target.value)}
-          />
-          <div className="flex gap-2">
-            <Button type="submit" className="w-auto" disabled={busy || nuevoNombre.trim() === ''}>
+          <div className="min-w-0 flex-1">
+            <Input
+              id={`admin-${kind}-nueva`}
+              label="Nombre"
+              value={nuevoNombre}
+              maxLength={120}
+              required
+              onChange={(e) => setNuevoNombre(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              fullWidth={false}
+              className="shrink-0 whitespace-nowrap"
+              disabled={busy || nuevoNombre.trim() === ''}
+            >
               Crear
             </Button>
             <Button
               type="button"
               variant="ghost"
-              className="w-auto"
+              fullWidth={false}
+              className="shrink-0 whitespace-nowrap"
               onClick={() => {
                 setCreating(false);
                 setNuevoNombre('');
@@ -247,15 +266,17 @@ export function CatalogManager({ kind }: { kind: CatalogKind }) {
                 aria-label={`Editar ${item.nombre}`}
                 className="flex flex-col gap-3 rounded-2xl border border-brand-poli bg-bg-surface p-4 sm:flex-row sm:items-end"
               >
-                <Input
-                  id={`admin-${kind}-editar-${item.id}`}
-                  label="Nombre"
-                  value={editNombre}
-                  maxLength={120}
-                  required
-                  onChange={(e) => setEditNombre(e.target.value)}
-                />
-                <label className="flex min-h-[44px] items-center gap-2 text-sm text-text-main">
+                <div className="min-w-0 flex-1">
+                  <Input
+                    id={`admin-${kind}-editar-${item.id}`}
+                    label="Nombre"
+                    value={editNombre}
+                    maxLength={120}
+                    required
+                    onChange={(e) => setEditNombre(e.target.value)}
+                  />
+                </div>
+                <label className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap text-sm text-text-main">
                   <input
                     type="checkbox"
                     checked={editActiva}
@@ -263,14 +284,20 @@ export function CatalogManager({ kind }: { kind: CatalogKind }) {
                   />
                   Activa
                 </label>
-                <div className="flex gap-2">
-                  <Button type="submit" className="w-auto" disabled={busy || editNombre.trim() === ''}>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="submit"
+                    fullWidth={false}
+                    className="shrink-0 whitespace-nowrap"
+                    disabled={busy || editNombre.trim() === ''}
+                  >
                     Guardar
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
-                    className="w-auto"
+                    fullWidth={false}
+                    className="shrink-0 whitespace-nowrap"
                     onClick={() => setEditingId(null)}
                   >
                     Cancelar
