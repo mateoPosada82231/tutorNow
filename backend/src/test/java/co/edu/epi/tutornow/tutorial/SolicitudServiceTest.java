@@ -50,6 +50,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -586,6 +587,44 @@ class SolicitudServiceTest {
             assertThat(page.getData()).hasSize(1);
             assertThat(page.getData().get(0).getAsesoria()).isNotNull();
             assertThat(page.getData().get(0).getAsesoria().getEstado()).isEqualTo("FINALIZADA");
+        }
+
+        @Test
+        @DisplayName("Un tutor en 'abiertas' ve solo las que publico como estudiante, no el feed de exploracion")
+        void tutorVeSoloSusAbiertas() {
+            Usuario tutorUsuario = Usuario.builder().id(2L)
+                    .correoElectronico("tutor@elpoli.edu.co")
+                    .nombreCompleto("Tutor Uno").rol(Rol.TUTOR).build();
+            when(usuarioRepository.findByCorreoElectronico("tutor@elpoli.edu.co"))
+                    .thenReturn(Optional.of(tutorUsuario));
+            SolicitudAsesoria propia = SolicitudAsesoria.builder()
+                    .id(9L).estudiante(tutorUsuario).materia(materiaCalculo)
+                    .tema("Tema del tutor").modalidad(Modalidad.VIRTUAL)
+                    .disponibilidad("Lunes 10-12").estado(EstadoSolicitud.PUBLICADA)
+                    .createdAt(OffsetDateTime.now()).build();
+            // El feed de exploracion no debe responder esta vista: solo las propias.
+            lenient().when(solicitudRepository.findFiltered(any(), any(), anyBoolean(), any(), any(),
+                            any(), any(), any(), anyBoolean(), any(), any()))
+                    .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+            lenient().when(solicitudRepository.findFilteredPrioritized(any(), anyBoolean(), any(), any(),
+                            any(), any(), any(), any(), anyBoolean(), any(), any()))
+                    .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+            when(solicitudRepository.findOpenForStudent(eq(2L), eq(EstadoSolicitud.CANCELADA),
+                    isNull(), isNull(), isNull(), any()))
+                    .thenReturn(new PageImpl<>(List.of(propia), PageRequest.of(0, 20), 1));
+
+            PageResponse<TutoringRequestResponse> page = solicitudService.list(
+                    "tutor@elpoli.edu.co", null, null, null, "abiertas", 0, 20, null);
+
+            verify(solicitudRepository).findOpenForStudent(eq(2L), eq(EstadoSolicitud.CANCELADA),
+                    isNull(), isNull(), isNull(), any());
+            verify(solicitudRepository, never()).findFiltered(any(), any(), anyBoolean(), any(), any(),
+                    any(), any(), any(), anyBoolean(), any(), any());
+            verify(solicitudRepository, never()).findFilteredPrioritized(any(), anyBoolean(), any(), any(),
+                    any(), any(), any(), any(), anyBoolean(), any(), any());
+            assertThat(page.getData()).hasSize(1);
+            assertThat(page.getData().get(0).getId()).isEqualTo(9L);
+            assertThat(page.getData().get(0).isOwner()).isTrue();
         }
 
         @Test

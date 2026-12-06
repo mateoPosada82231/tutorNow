@@ -15,7 +15,6 @@ export default function ExplorePage() {
   const [error, setError] = useState<string | null>(null);
   const [materias, setMaterias] = useState<CatalogItem[]>([]);
   const [filters, setFilters] = useState<TutoringRequestFilters>({
-    vista: 'abiertas',
     page: 0,
     size: 10,
   });
@@ -48,7 +47,7 @@ export default function ExplorePage() {
   };
 
   const clearFilters = () => {
-    setFilters({ vista: 'abiertas', page: 0, size: 10 });
+    setFilters({ page: 0, size: 10 });
   };
 
   const hasActiveFilters = filters.materiaId || filters.modalidad || filters.q;
